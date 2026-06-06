@@ -1,0 +1,1675 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ML Afiliados IA — AutoContent</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --yellow: #FFE500;
+    --yellow-dim: #b8a600;
+    --bg: #0a0a0a;
+    --surface: #111111;
+    --surface2: #1a1a1a;
+    --border: #222;
+    --text: #f0f0f0;
+    --muted: #666;
+    --green: #00e676;
+    --red: #ff3d3d;
+    --blue: #4fc3f7;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* HEADER */
+  header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: var(--surface);
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.2rem;
+    letter-spacing: -0.5px;
+  }
+
+  .logo-icon {
+    width: 36px; height: 36px;
+    background: var(--yellow);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px;
+  }
+
+  .logo span { color: var(--yellow); }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+  }
+
+  .api-badge {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 8px 14px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: border-color 0.2s;
+  }
+
+  .api-badge:hover { border-color: var(--yellow); }
+  .api-badge .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--red); }
+  .api-badge .dot.active { background: var(--green); animation: pulse 2s infinite; }
+
+  @keyframes pulse {
+    0%, 100% { opacity: 1; }
+    50% { opacity: 0.4; }
+  }
+
+  /* LAYOUT */
+  .app {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    min-height: calc(100vh - 65px);
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    padding: 24px 0;
+  }
+
+  .nav-section {
+    margin-bottom: 8px;
+  }
+
+  .nav-label {
+    font-size: 0.65rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 0 20px 8px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 20px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    color: var(--muted);
+    border-left: 3px solid transparent;
+    transition: all 0.15s;
+    font-weight: 500;
+  }
+
+  .nav-item:hover { color: var(--text); background: var(--surface2); }
+
+  .nav-item.active {
+    color: var(--yellow);
+    border-left-color: var(--yellow);
+    background: rgba(255,229,0,0.04);
+  }
+
+  .nav-item .icon { font-size: 16px; width: 20px; text-align: center; }
+
+  .sidebar-stats {
+    margin: 24px 16px 0;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+  }
+
+  .stat-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    font-size: 0.8rem;
+  }
+
+  .stat-row:last-child { margin-bottom: 0; }
+  .stat-row .label { color: var(--muted); }
+  .stat-row .value { font-weight: 600; color: var(--text); font-family: 'Syne', sans-serif; }
+  .stat-row .value.green { color: var(--green); }
+
+  /* MAIN */
+  main {
+    padding: 28px 32px;
+    overflow-y: auto;
+  }
+
+  .page { display: none; }
+  .page.active { display: block; }
+
+  .page-header {
+    margin-bottom: 28px;
+  }
+
+  .page-header h1 {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    margin-bottom: 6px;
+  }
+
+  .page-header p { color: var(--muted); font-size: 0.9rem; }
+
+  /* CARDS */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+
+  .card-title {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.85rem;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: var(--muted);
+    margin-bottom: 16px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  /* STEP FLOW */
+  .steps {
+    display: flex;
+    gap: 0;
+    margin-bottom: 28px;
+  }
+
+  .step {
+    flex: 1;
+    padding: 14px 16px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.82rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+  }
+
+  .step:first-child { border-radius: 10px 0 0 10px; }
+  .step:last-child { border-radius: 0 10px 10px 0; }
+  .step + .step { border-left: none; }
+
+  .step.active {
+    background: var(--yellow);
+    border-color: var(--yellow);
+    color: #000;
+  }
+
+  .step.done { border-color: var(--green); color: var(--green); }
+
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 0.7rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    flex-shrink: 0;
+  }
+
+  .step.active .step-num { background: rgba(0,0,0,0.2); }
+  .step.done .step-num { background: var(--green); color: #000; }
+
+  /* INPUTS */
+  .form-group { margin-bottom: 16px; }
+  .form-label {
+    display: block;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    margin-bottom: 8px;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  input, select, textarea {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 11px 14px;
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.9rem;
+    transition: border-color 0.2s;
+    outline: none;
+  }
+
+  input:focus, select:focus, textarea:focus { border-color: var(--yellow); }
+  select option { background: var(--surface2); }
+  textarea { resize: vertical; min-height: 80px; }
+
+  .input-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+
+  /* BUTTONS */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 11px 20px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    border: none;
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .btn-primary {
+    background: var(--yellow);
+    color: #000;
+  }
+
+  .btn-primary:hover { background: #ffe900; transform: translateY(-1px); box-shadow: 0 4px 20px rgba(255,229,0,0.25); }
+  .btn-primary:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  .btn-ghost:hover { color: var(--text); border-color: #444; }
+
+  .btn-green {
+    background: var(--green);
+    color: #000;
+  }
+
+  .btn-green:hover { background: #00ff85; }
+
+  /* PRODUCT GRID */
+  .product-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+    gap: 12px;
+    margin-top: 16px;
+  }
+
+  .product-card {
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    border-radius: 10px;
+    padding: 14px;
+    cursor: pointer;
+    transition: all 0.15s;
+    position: relative;
+  }
+
+  .product-card:hover { border-color: #444; }
+  .product-card.selected { border-color: var(--yellow); background: rgba(255,229,0,0.04); }
+
+  .product-card .check {
+    position: absolute;
+    top: 10px; right: 10px;
+    width: 20px; height: 20px;
+    border-radius: 50%;
+    background: var(--yellow);
+    display: none;
+    align-items: center; justify-content: center;
+    font-size: 11px;
+  }
+
+  .product-card.selected .check { display: flex; }
+
+  .product-img {
+    width: 100%;
+    aspect-ratio: 1;
+    background: var(--surface);
+    border-radius: 6px;
+    margin-bottom: 10px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 32px;
+    overflow: hidden;
+  }
+
+  .product-img img { width: 100%; height: 100%; object-fit: contain; }
+
+  .product-name {
+    font-size: 0.78rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    line-height: 1.4;
+    color: var(--text);
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-price {
+    font-family: 'Syne', sans-serif;
+    font-size: 1rem;
+    font-weight: 800;
+    color: var(--yellow);
+  }
+
+  .product-commission {
+    font-size: 0.72rem;
+    color: var(--green);
+    margin-top: 2px;
+  }
+
+  .product-rating {
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-top: 4px;
+  }
+
+  /* AI OUTPUT */
+  .ai-output {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    position: relative;
+  }
+
+  .ai-output pre {
+    white-space: pre-wrap;
+    font-family: 'DM Sans', sans-serif;
+    font-size: 0.88rem;
+    line-height: 1.7;
+    color: var(--text);
+  }
+
+  .ai-output .copy-btn {
+    position: absolute;
+    top: 12px; right: 12px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    padding: 6px 12px;
+    font-size: 0.75rem;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.15s;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+  }
+
+  .ai-output .copy-btn:hover { color: var(--text); border-color: #444; }
+
+  /* LOADING */
+  .loading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 48px;
+    gap: 16px;
+    color: var(--muted);
+    font-size: 0.88rem;
+  }
+
+  .spinner {
+    width: 36px; height: 36px;
+    border: 3px solid var(--border);
+    border-top-color: var(--yellow);
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+  }
+
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* TABS */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 20px;
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 4px;
+  }
+
+  .tab {
+    flex: 1;
+    padding: 8px 14px;
+    border-radius: 6px;
+    font-size: 0.82rem;
+    font-family: 'Syne', sans-serif;
+    font-weight: 700;
+    text-align: center;
+    cursor: pointer;
+    color: var(--muted);
+    transition: all 0.15s;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .tab.active { background: var(--yellow); color: #000; }
+
+  /* PLATFORM BADGE */
+  .platform-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-weight: 700;
+    font-family: 'Syne', sans-serif;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .badge-yt { background: rgba(255,0,0,0.15); color: #ff4444; border: 1px solid rgba(255,0,0,0.2); }
+  .badge-tt { background: rgba(0,242,234,0.1); color: #00f2ea; border: 1px solid rgba(0,242,234,0.2); }
+
+  /* LINK BOX */
+  .link-box {
+    display: flex;
+    gap: 8px;
+    align-items: center;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+  }
+
+  .link-box input {
+    background: transparent;
+    border: none;
+    padding: 0;
+    font-size: 0.82rem;
+    color: var(--blue);
+    flex: 1;
+  }
+
+  .link-box input:focus { outline: none; }
+
+  /* SETTINGS */
+  .settings-section { margin-bottom: 24px; }
+
+  .settings-section h3 {
+    font-family: 'Syne', sans-serif;
+    font-size: 0.9rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--text);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .toggle-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 0.88rem;
+  }
+
+  .toggle-row:last-child { border-bottom: none; }
+
+  .toggle {
+    width: 40px; height: 22px;
+    background: var(--border);
+    border-radius: 11px;
+    position: relative;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .toggle.on { background: var(--yellow); }
+
+  .toggle::after {
+    content: '';
+    position: absolute;
+    top: 3px; left: 3px;
+    width: 16px; height: 16px;
+    border-radius: 50%;
+    background: #000;
+    transition: transform 0.2s;
+  }
+
+  .toggle.on::after { transform: translateX(18px); }
+
+  /* NOTIFICATION */
+  .toast {
+    position: fixed;
+    bottom: 24px;
+    right: 24px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 14px 20px;
+    font-size: 0.88rem;
+    display: none;
+    align-items: center;
+    gap: 10px;
+    z-index: 999;
+    animation: slideUp 0.3s ease;
+    max-width: 320px;
+  }
+
+  .toast.show { display: flex; }
+  .toast.success { border-color: var(--green); }
+  .toast.success .toast-icon { color: var(--green); }
+
+  @keyframes slideUp {
+    from { transform: translateY(20px); opacity: 0; }
+    to { transform: translateY(0); opacity: 1; }
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.8);
+    z-index: 200;
+    display: none;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .modal-overlay.show { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 28px;
+    width: 480px;
+    max-width: 90vw;
+  }
+
+  .modal h2 {
+    font-family: 'Syne', sans-serif;
+    font-weight: 800;
+    font-size: 1.1rem;
+    margin-bottom: 6px;
+  }
+
+  .modal p { color: var(--muted); font-size: 0.85rem; margin-bottom: 20px; }
+  .modal-footer { display: flex; gap: 10px; justify-content: flex-end; margin-top: 20px; }
+
+  .scrollable { overflow-y: auto; max-height: 340px; }
+  .scrollable::-webkit-scrollbar { width: 4px; }
+  .scrollable::-webkit-scrollbar-track { background: transparent; }
+  .scrollable::-webkit-scrollbar-thumb { background: var(--border); border-radius: 2px; }
+
+  /* DASHBOARD STATS */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+    margin-bottom: 24px;
+  }
+
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 18px;
+  }
+
+  .stat-card .stat-label {
+    font-size: 0.72rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.8px;
+    margin-bottom: 8px;
+    font-family: 'Syne', sans-serif;
+  }
+
+  .stat-card .stat-value {
+    font-family: 'Syne', sans-serif;
+    font-size: 1.6rem;
+    font-weight: 800;
+    color: var(--text);
+  }
+
+  .stat-card .stat-value.yellow { color: var(--yellow); }
+  .stat-card .stat-value.green { color: var(--green); }
+
+  .stat-card .stat-delta {
+    font-size: 0.75rem;
+    color: var(--green);
+    margin-top: 4px;
+  }
+
+  /* HISTORY */
+  .history-item {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+    border-bottom: 1px solid var(--border);
+  }
+
+  .history-item:last-child { border-bottom: none; }
+
+  .history-thumb {
+    width: 44px; height: 44px;
+    border-radius: 8px;
+    background: var(--surface2);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+    flex-shrink: 0;
+  }
+
+  .history-info { flex: 1; }
+  .history-title { font-size: 0.85rem; font-weight: 500; margin-bottom: 3px; }
+  .history-meta { font-size: 0.75rem; color: var(--muted); display: flex; gap: 10px; align-items: center; }
+
+  .status-dot {
+    width: 7px; height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+    display: inline-block;
+  }
+
+  .status-dot.pending { background: #ffb300; }
+
+  /* EMPTY STATE */
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+  }
+
+  .empty-state .icon { font-size: 48px; margin-bottom: 16px; }
+  .empty-state p { font-size: 0.88rem; }
+
+  /* SCROLLBAR */
+  ::-webkit-scrollbar { width: 6px; height: 6px; }
+  ::-webkit-scrollbar-track { background: transparent; }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+  /* RESPONSIVE */
+  @media (max-width: 768px) {
+    .app { grid-template-columns: 1fr; }
+    .sidebar { display: none; }
+    .stats-grid { grid-template-columns: 1fr 1fr; }
+    main { padding: 20px 16px; }
+    .input-row { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">
+  <span class="toast-icon">✓</span>
+  <span id="toast-msg">Copiado!</span>
+</div>
+
+<!-- MODAL CONFIGURAÇÕES -->
+<div class="modal-overlay" id="configModal">
+  <div class="modal">
+    <h2>⚙️ Configurações da API</h2>
+    <p>Cole suas chaves para ativar a automação completa.</p>
+    <div class="form-group">
+      <label class="form-label">Chave API — Anthropic (Claude IA)</label>
+      <input type="password" id="apiKeyInput" placeholder="sk-ant-...">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Affiliate ID — ML Afiliados</label>
+      <input type="text" id="mlAffIdInput" placeholder="SEU_ID_AFILIADO">
+    </div>
+    <div class="form-group">
+      <label class="form-label">Access Token — Mercado Livre API</label>
+      <input type="password" id="mlTokenInput" placeholder="APP_USR-...">
+    </div>
+    <div class="modal-footer">
+      <button class="btn btn-ghost" onclick="closeModal()">Cancelar</button>
+      <button class="btn btn-primary" onclick="saveConfig()">💾 Salvar</button>
+    </div>
+  </div>
+</div>
+
+<!-- HEADER -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🛒</div>
+    ML Afiliados <span>IA</span>
+  </div>
+  <div class="header-right">
+    <div class="api-badge" onclick="openModal()">
+      <div class="dot" id="apiDot"></div>
+      <span id="apiStatus">Configurar API</span>
+    </div>
+  </div>
+</header>
+
+<!-- APP -->
+<div class="app">
+
+  <!-- SIDEBAR -->
+  <nav class="sidebar">
+    <div class="nav-section">
+      <div class="nav-label">Menu</div>
+      <div class="nav-item active" onclick="showPage('dashboard')">
+        <span class="icon">📊</span> Dashboard
+      </div>
+      <div class="nav-item" onclick="showPage('criar')">
+        <span class="icon">✨</span> Criar Conteúdo
+      </div>
+      <div class="nav-item" onclick="showPage('historico')">
+        <span class="icon">📁</span> Histórico
+      </div>
+      <div class="nav-item" onclick="showPage('config')">
+        <span class="icon">⚙️</span> Configurações
+      </div>
+    </div>
+
+    <div class="sidebar-stats">
+      <div class="stat-row">
+        <span class="label">Links gerados</span>
+        <span class="value" id="sb-links">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Scripts criados</span>
+        <span class="value" id="sb-scripts">0</span>
+      </div>
+      <div class="stat-row">
+        <span class="label">Ganho estimado</span>
+        <span class="value green" id="sb-ganho">R$ 0</span>
+      </div>
+    </div>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- PAGE: DASHBOARD -->
+    <div class="page active" id="page-dashboard">
+      <div class="page-header">
+        <h1>Dashboard</h1>
+        <p>Visão geral da sua operação de afiliado</p>
+      </div>
+
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Links Criados</div>
+          <div class="stat-value" id="dash-links">0</div>
+          <div class="stat-delta">Hoje: 0</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Scripts IA</div>
+          <div class="stat-value" id="dash-scripts">0</div>
+          <div class="stat-delta">Shorts + TikTok</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Produtos Usados</div>
+          <div class="stat-value yellow" id="dash-prods">0</div>
+          <div class="stat-delta">Categorias diversas</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-label">Comissão Estimada</div>
+          <div class="stat-value green" id="dash-ganho">R$ 0</div>
+          <div class="stat-delta">Baseado em 3% médio</div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">🚀 Início Rápido</div>
+        <div style="display:grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
+          <div style="background:var(--surface2);border-radius:10px;padding:16px;cursor:pointer;border:1px solid var(--border);transition:border-color 0.2s" 
+               onmouseover="this.style.borderColor='#444'" onmouseout="this.style.borderColor='var(--border)'"
+               onclick="showPage('criar')">
+            <div style="font-size:24px;margin-bottom:8px">🔍</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;margin-bottom:4px">Buscar Produtos</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Encontrar os mais vendidos</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:16px;cursor:pointer;border:1px solid var(--border);transition:border-color 0.2s"
+               onmouseover="this.style.borderColor='#444'" onmouseout="this.style.borderColor='var(--border)'"
+               onclick="showPage('criar');setTimeout(()=>goToStep(2),100)">
+            <div style="font-size:24px;margin-bottom:8px">🔗</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;margin-bottom:4px">Gerar Link</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Link rastreado de afiliado</div>
+          </div>
+          <div style="background:var(--surface2);border-radius:10px;padding:16px;cursor:pointer;border:1px solid var(--border);transition:border-color 0.2s"
+               onmouseover="this.style.borderColor='#444'" onmouseout="this.style.borderColor='var(--border)'"
+               onclick="showPage('criar');setTimeout(()=>goToStep(3),100)">
+            <div style="font-size:24px;margin-bottom:8px">🎬</div>
+            <div style="font-family:'Syne',sans-serif;font-weight:700;font-size:0.88rem;margin-bottom:4px">Script IA</div>
+            <div style="font-size:0.78rem;color:var(--muted)">Roteiro para Shorts/TikTok</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">📋 Últimos Conteúdos</div>
+        <div id="dash-history">
+          <div class="empty-state">
+            <div class="icon">📭</div>
+            <p>Nenhum conteúdo criado ainda.<br>Clique em "Criar Conteúdo" para começar!</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: CRIAR -->
+    <div class="page" id="page-criar">
+      <div class="page-header">
+        <h1>Criar Conteúdo</h1>
+        <p>Produto → Link Afiliado → Script IA → Post pronto</p>
+      </div>
+
+      <!-- STEPS -->
+      <div class="steps">
+        <div class="step active" id="step-1" onclick="goToStep(1)">
+          <div class="step-num">1</div>
+          Buscar Produto
+        </div>
+        <div class="step" id="step-2" onclick="goToStep(2)">
+          <div class="step-num">2</div>
+          Gerar Link
+        </div>
+        <div class="step" id="step-3" onclick="goToStep(3)">
+          <div class="step-num">3</div>
+          Script IA
+        </div>
+        <div class="step" id="step-4" onclick="goToStep(4)">
+          <div class="step-num">4</div>
+          Post Pronto
+        </div>
+      </div>
+
+      <!-- STEP 1 -->
+      <div id="panel-1">
+        <div class="card">
+          <div class="card-title">🔍 Buscar Produtos no ML</div>
+          <div class="input-row">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Categoria / Palavra-chave</label>
+              <input type="text" id="searchQuery" placeholder="ex: fone de ouvido bluetooth, tênis nike..." value="">
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Ordenar por</label>
+              <select id="searchSort">
+                <option value="sold_quantity_desc">Mais Vendidos</option>
+                <option value="price_asc">Menor Preço</option>
+                <option value="price_desc">Maior Preço</option>
+                <option value="relevance">Relevância</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:14px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="searchProducts()">🔍 Buscar Produtos</button>
+            <button class="btn btn-ghost" onclick="loadMockProducts()">⚡ Demo (sem API)</button>
+          </div>
+        </div>
+
+        <div id="product-results"></div>
+
+        <div id="selected-product-bar" style="display:none" class="card">
+          <div style="display:flex;justify-content:space-between;align-items:center">
+            <div>
+              <div style="font-size:0.75rem;color:var(--muted);margin-bottom:2px">PRODUTO SELECIONADO</div>
+              <div style="font-weight:600;font-size:0.9rem" id="selected-name">—</div>
+            </div>
+            <button class="btn btn-primary" onclick="goToStep(2)">Próximo: Gerar Link →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 2 -->
+      <div id="panel-2" style="display:none">
+        <div class="card">
+          <div class="card-title">🔗 Gerar Link de Afiliado</div>
+          <div class="form-group">
+            <label class="form-label">URL do Produto</label>
+            <input type="text" id="productUrl" placeholder="https://produto.mercadolivre.com.br/...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">Seu Affiliate ID</label>
+            <input type="text" id="affiliateId" placeholder="Ex: SEU_ID — salve nas configurações">
+          </div>
+          <button class="btn btn-primary" onclick="generateAffLink()">🔗 Gerar Link Rastreado</button>
+        </div>
+
+        <div id="link-result" style="display:none" class="card">
+          <div class="card-title">✅ Link Gerado</div>
+          <div class="link-box">
+            <input type="text" id="generatedLink" readonly>
+            <button class="btn btn-ghost" style="white-space:nowrap;font-size:0.75rem" onclick="copyLink()">📋 Copiar</button>
+          </div>
+          <div style="margin-top:16px;display:flex;gap:10px">
+            <button class="btn btn-primary" onclick="goToStep(3)">Próximo: Script IA →</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- STEP 3 -->
+      <div id="panel-3" style="display:none">
+        <div class="card">
+          <div class="card-title">🎬 Gerar Script com IA</div>
+          <div class="input-row">
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Plataforma</label>
+              <select id="scriptPlatform">
+                <option value="youtube_shorts">YouTube Shorts (60s)</option>
+                <option value="tiktok">TikTok (30s)</option>
+                <option value="ambos">Ambos</option>
+              </select>
+            </div>
+            <div class="form-group" style="margin:0">
+              <label class="form-label">Tom de Voz</label>
+              <select id="scriptTone">
+                <option value="empolgado">Empolgado e direto</option>
+                <option value="informativo">Informativo e confiável</option>
+                <option value="casual">Casual e descontraído</option>
+                <option value="urgencia">Urgência (oferta)</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-group">
+            <label class="form-label">Produto (nome + preço + benefícios)</label>
+            <textarea id="scriptProduct" placeholder="ex: Fone Bluetooth JBL Tune 520 - R$199 - 57h de bateria, cancelamento de ruído, design dobrável..."></textarea>
+          </div>
+          <button class="btn btn-primary" onclick="generateScript()" id="genScriptBtn">✨ Gerar Script com IA</button>
+        </div>
+
+        <div id="script-loading" style="display:none">
+          <div class="loading">
+            <div class="spinner"></div>
+            <span>Claude IA gerando seu script...</span>
+          </div>
+        </div>
+
+        <div id="script-result" style="display:none"></div>
+
+        <div id="go-step4" style="display:none;margin-top:12px">
+          <button class="btn btn-primary" onclick="goToStep(4)">Próximo: Post Pronto →</button>
+        </div>
+      </div>
+
+      <!-- STEP 4 -->
+      <div id="panel-4" style="display:none">
+        <div class="card">
+          <div class="card-title">📱 Post Pronto para Publicar</div>
+          <div class="tabs">
+            <div class="tab active" onclick="switchPostTab('yt')" id="tab-yt">▶ YouTube Shorts</div>
+            <div class="tab" onclick="switchPostTab('tt')" id="tab-tt">♪ TikTok</div>
+          </div>
+
+          <div id="post-yt">
+            <div class="form-group">
+              <label class="form-label">📌 Título do Vídeo</label>
+              <div class="ai-output" style="padding:12px 16px">
+                <pre id="yt-title">—</pre>
+                <button class="copy-btn" onclick="copyEl('yt-title')">Copiar</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">📝 Descrição + Link</label>
+              <div class="ai-output">
+                <pre id="yt-desc">—</pre>
+                <button class="copy-btn" onclick="copyEl('yt-desc')">Copiar</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"># Hashtags</label>
+              <div class="ai-output" style="padding:12px 16px">
+                <pre id="yt-tags">—</pre>
+                <button class="copy-btn" onclick="copyEl('yt-tags')">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div id="post-tt" style="display:none">
+            <div class="form-group">
+              <label class="form-label">📝 Caption TikTok</label>
+              <div class="ai-output">
+                <pre id="tt-caption">—</pre>
+                <button class="copy-btn" onclick="copyEl('tt-caption')">Copiar</button>
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label"># Hashtags TikTok</label>
+              <div class="ai-output" style="padding:12px 16px">
+                <pre id="tt-tags">—</pre>
+                <button class="copy-btn" onclick="copyEl('tt-tags')">Copiar</button>
+              </div>
+            </div>
+          </div>
+
+          <div style="margin-top:4px;display:flex;gap:10px;flex-wrap:wrap">
+            <button class="btn btn-green" onclick="saveToHistory()">💾 Salvar no Histórico</button>
+            <button class="btn btn-ghost" onclick="generatePostContent()">🔄 Regenerar Post</button>
+            <button class="btn btn-ghost" onclick="goToStep(1)">➕ Novo Produto</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: HISTÓRICO -->
+    <div class="page" id="page-historico">
+      <div class="page-header">
+        <h1>Histórico</h1>
+        <p>Todos os conteúdos criados</p>
+      </div>
+      <div class="card">
+        <div id="history-list">
+          <div class="empty-state">
+            <div class="icon">📭</div>
+            <p>Nenhum conteúdo salvo ainda.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- PAGE: CONFIG -->
+    <div class="page" id="page-config">
+      <div class="page-header">
+        <h1>Configurações</h1>
+        <p>Personalize sua automação</p>
+      </div>
+
+      <div class="card">
+        <div class="settings-section">
+          <h3>🔑 Chaves de API</h3>
+          <div class="form-group">
+            <label class="form-label">Anthropic API Key (Claude IA)</label>
+            <input type="password" id="cfg-claude" placeholder="sk-ant-...">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ML Affiliate ID</label>
+            <input type="text" id="cfg-affid" placeholder="Seu ID de afiliado ML">
+          </div>
+          <div class="form-group">
+            <label class="form-label">ML Access Token</label>
+            <input type="password" id="cfg-mltoken" placeholder="APP_USR-...">
+          </div>
+          <button class="btn btn-primary" onclick="saveConfigPage()">💾 Salvar Configurações</button>
+        </div>
+
+        <div class="settings-section" style="margin-top:24px;border-top:1px solid var(--border);padding-top:24px">
+          <h3>🎬 Preferências de Conteúdo</h3>
+          <div class="toggle-row">
+            <span>Incluir CTA de urgência ("Por tempo limitado")</span>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <span>Gerar versão YouTube Shorts automaticamente</span>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <span>Gerar versão TikTok automaticamente</span>
+            <div class="toggle on" onclick="this.classList.toggle('on')"></div>
+          </div>
+          <div class="toggle-row">
+            <span>Salvar scripts no histórico automaticamente</span>
+            <div class="toggle" onclick="this.classList.toggle('on')"></div>
+          </div>
+        </div>
+
+        <div class="settings-section" style="margin-top:24px;border-top:1px solid var(--border);padding-top:24px">
+          <h3>📊 Como Obter Seus Tokens</h3>
+          <div style="background:var(--surface2);border-radius:8px;padding:16px;font-size:0.82rem;line-height:1.8;color:var(--muted)">
+            <strong style="color:var(--text)">1. ML Afiliados ID:</strong> Acesse mercadolivre.com.br/afiliados → Meu Perfil → copie seu "Affiliate ID"<br>
+            <strong style="color:var(--text)">2. ML Access Token:</strong> developers.mercadolivre.com.br → Minhas Apps → criar app → copie o Access Token<br>
+            <strong style="color:var(--text)">3. Claude API Key:</strong> console.anthropic.com → API Keys → Create Key
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+</div>
+
+<script>
+// STATE
+const state = {
+  config: { claudeKey: '', affiliateId: '', mlToken: '' },
+  currentStep: 1,
+  selectedProduct: null,
+  generatedLink: '',
+  generatedScript: '',
+  history: [],
+  stats: { links: 0, scripts: 0, ganho: 0, prods: 0 }
+};
+
+// INIT
+document.addEventListener('DOMContentLoaded', () => {
+  const saved = localStorage.getItem('ml_aff_config');
+  if (saved) {
+    state.config = JSON.parse(saved);
+    updateApiStatus();
+    loadConfigPage();
+  }
+  const hist = localStorage.getItem('ml_aff_history');
+  if (hist) state.history = JSON.parse(hist);
+  
+  const stats = localStorage.getItem('ml_aff_stats');
+  if (stats) state.stats = JSON.parse(stats);
+
+  updateStats();
+  renderHistory();
+  renderDashHistory();
+});
+
+function saveStats() {
+  localStorage.setItem('ml_aff_stats', JSON.stringify(state.stats));
+}
+
+// NAV
+function showPage(name) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + name).classList.add('active');
+  const items = document.querySelectorAll('.nav-item');
+  const map = { dashboard: 0, criar: 1, historico: 2, config: 3 };
+  if (map[name] !== undefined) items[map[name]].classList.add('active');
+}
+
+// STEPS
+function goToStep(n) {
+  state.currentStep = n;
+  for (let i = 1; i <= 4; i++) {
+    const step = document.getElementById('step-' + i);
+    const panel = document.getElementById('panel-' + i);
+    step.className = 'step';
+    if (i < n) step.classList.add('done');
+    else if (i === n) step.classList.add('active');
+    panel.style.display = i === n ? 'block' : 'none';
+  }
+}
+
+// CONFIG / MODAL
+function openModal() {
+  document.getElementById('apiKeyInput').value = state.config.claudeKey || '';
+  document.getElementById('mlAffIdInput').value = state.config.affiliateId || '';
+  document.getElementById('mlTokenInput').value = state.config.mlToken || '';
+  document.getElementById('configModal').classList.add('show');
+}
+
+function closeModal() { document.getElementById('configModal').classList.remove('show'); }
+
+function saveConfig() {
+  state.config.claudeKey = document.getElementById('apiKeyInput').value.trim();
+  state.config.affiliateId = document.getElementById('mlAffIdInput').value.trim();
+  state.config.mlToken = document.getElementById('mlTokenInput').value.trim();
+  localStorage.setItem('ml_aff_config', JSON.stringify(state.config));
+  updateApiStatus();
+  loadConfigPage();
+  closeModal();
+  toast('Configurações salvas!', 'success');
+}
+
+function saveConfigPage() {
+  state.config.claudeKey = document.getElementById('cfg-claude').value.trim();
+  state.config.affiliateId = document.getElementById('cfg-affid').value.trim();
+  state.config.mlToken = document.getElementById('cfg-mltoken').value.trim();
+  localStorage.setItem('ml_aff_config', JSON.stringify(state.config));
+  updateApiStatus();
+  toast('Configurações salvas!', 'success');
+}
+
+function loadConfigPage() {
+  document.getElementById('cfg-claude').value = state.config.claudeKey || '';
+  document.getElementById('cfg-affid').value = state.config.affiliateId || '';
+  document.getElementById('cfg-mltoken').value = state.config.mlToken || '';
+}
+
+function updateApiStatus() {
+  const dot = document.getElementById('apiDot');
+  const status = document.getElementById('apiStatus');
+  if (state.config.claudeKey) {
+    dot.className = 'dot active';
+    status.textContent = 'IA Conectada';
+  } else {
+    dot.className = 'dot';
+    status.textContent = 'Configurar API';
+  }
+}
+
+// PRODUCTS
+const MOCK_PRODUCTS = [
+  { id: 'MLB1', title: 'Fone Bluetooth JBL Tune 520BT - 57h Bateria', price: 199.90, commission: 5.99, rating: 4.8, sales: 12400, emoji: '🎧', url: 'https://url.de.m.mimecastprotect.com/s/gcLFC79o2xuZ1OqMGh8f5cooWHO?domain=mercadolivre.com.br' },
+  { id: 'MLB2', title: 'Tênis Nike Air Max 270 React - Masculino', price: 449.99, commission: 13.50, rating: 4.9, sales: 8900, emoji: '👟', url: 'https://url.de.m.mimecastprotect.com/s/nKf1C83p0yiYp7r3NS1hjcyRyaM?domain=mercadolivre.com.br' },
+  { id: 'MLB3', title: 'Smartwatch Samsung Galaxy Watch 6 40mm', price: 899.00, commission: 26.97, rating: 4.7, sales: 6700, emoji: '⌚', url: 'https://url.de.m.mimecastprotect.com/s/8JTNC99qPzu2E51n4f3iJcqjHrA?domain=mercadolivre.com.br' },
+  { id: 'MLB4', title: 'Câmera Ring de Segurança WiFi Full HD', price: 279.90, commission: 8.40, rating: 4.6, sales: 5200, emoji: '📷', url: 'https://url.de.m.mimecastprotect.com/s/uBoFC085PncmwR8vNCWs6c9mX1a?domain=mercadolivre.com.br' },
+  { id: 'MLB5', title: 'Aspirador de Pó Robô Xiaomi - Mapeamento IA', price: 699.00, commission: 20.97, rating: 4.8, sales: 4100, emoji: '🤖', url: 'https://url.de.m.mimecastprotect.com/s/NG6DCgpANqcGZLk6EfEtOc4yO_M?domain=mercadolivre.com.br' },
+  { id: 'MLB6', title: 'Mochila Escolar/Trabalho Impermeável USB 40L', price: 89.90, commission: 2.70, rating: 4.7, sales: 19800, emoji: '🎒', url: 'https://url.de.m.mimecastprotect.com/s/K9PaCjYENwURQ79EohnuGcmbaN4?domain=mercadolivre.com.br' },
+];
+
+async function searchProducts() {
+  const query = document.getElementById('searchQuery').value.trim();
+  if (!query) { toast('Digite uma palavra-chave para buscar', ''); return; }
+
+  const container = document.getElementById('product-results');
+  container.innerHTML = `<div class="loading"><div class="spinner"></div><span>Buscando produtos no ML...</span></div>`;
+
+  if (!state.config.mlToken) {
+    setTimeout(() => {
+      toast('Token ML não configurado — mostrando demo', '');
+      renderProducts(MOCK_PRODUCTS);
+    }, 1200);
+    return;
+  }
+
+  try {
+    const res = await fetch(`https://url.de.m.mimecastprotect.com/s/pcOyCk2GNxs5zMNl2fkCmcGrogv?domain=api.mercadolibre.com').value}&limit=12`, {
+      headers: { Authorization: `Bearer ${state.config.mlToken}` }
+    });
+    const data = await res.json();
+    const products = (data.results || []).map(p => ({
+      id: p.id,
+      title: p.title,
+      price: p.price,
+      commission: (p.price * 0.03).toFixed(2),
+      rating: p.reviews?.rating_average || 4.5,
+      sales: p.sold_quantity || 0,
+      emoji: '🛍️',
+      url: p.permalink,
+      thumbnail: p.thumbnail
+    }));
+    renderProducts(products.length ? products : MOCK_PRODUCTS);
+  } catch (e) {
+    toast('Erro ao buscar — usando dados demo', '');
+    renderProducts(MOCK_PRODUCTS);
+  }
+}
+
+function loadMockProducts() {
+  const container = document.getElementById('product-results');
+  container.innerHTML = `<div class="loading"><div class="spinner"></div><span>Carregando produtos demo...</span></div>`;
+  setTimeout(() => renderProducts(MOCK_PRODUCTS), 800);
+}
+
+function renderProducts(products) {
+  const container = document.getElementById('product-results');
+  if (!products.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">🔍</div><p>Nenhum produto encontrado.</p></div>`;
+    return;
+  }
+  container.innerHTML = `
+    <div class="card">
+      <div class="card-title">📦 ${products.length} Produtos Encontrados</div>
+      <div class="product-grid">
+        ${products.map(p => `
+          <div class="product-card" id="pc-${p.id}" onclick="selectProduct(${JSON.stringify(p).replace(/"/g, '&quot;')})">
+            <div class="check">✓</div>
+            <div class="product-img">
+              ${p.thumbnail ? `<img src="${p.thumbnail}" onerror="this.parentNode.innerHTML='${p.emoji}'" alt="${p.title}">` : p.emoji}
+            </div>
+            <div class="product-name">${p.title}</div>
+            <div class="product-price">R$ ${parseFloat(p.price).toFixed(2).replace('.',',')}</div>
+            <div class="product-commission">+R$ ${parseFloat(p.commission).toFixed(2).replace('.',',')} comissão est.</div>
+            <div class="product-rating">⭐ ${p.rating} · ${p.sales > 1000 ? (p.sales/1000).toFixed(1)+'k' : p.sales} vendidos</div>
+          </div>
+        `).join('')}
+      </div>
+    </div>`;
+}
+
+function selectProduct(product) {
+  state.selectedProduct = product;
+  document.querySelectorAll('.product-card').forEach(c => c.classList.remove('selected'));
+  const card = document.getElementById('pc-' + product.id);
+  if (card) card.classList.add('selected');
+
+  document.getElementById('selected-name').textContent = product.title;
+  document.getElementById('selected-product-bar').style.display = 'block';
+
+  document.getElementById('productUrl').value = product.url || '';
+  document.getElementById('affiliateId').value = state.config.affiliateId || '';
+
+  let desc = `${product.title} - R$${parseFloat(product.price).toFixed(2)}`;
+  if (product.sales) desc += ` - ${product.sales > 1000 ? (product.sales/1000).toFixed(1)+'k' : product.sales} vendidos`;
+  document.getElementById('scriptProduct').value = desc;
+}
+
+// LINK
+function generateAffLink() {
+  const url = document.getElementById('productUrl').value.trim();
+  const affId = document.getElementById('affiliateId').value.trim();
+
+  if (!url) { toast('Cole a URL do produto', ''); return; }
+
+  const affId_ = affId || state.config.affiliateId || 'SEU_ID';
+  let link = '';
+
+  try {
+    const u = new URL(url);
+    u.searchParams.set('matt_tool', 'affiliates');
+    u.searchParams.set('matt_from', 'affiliates');
+    u.searchParams.set('matt_as', affId_);
+    link = u.toString();
+  } catch {
+    link = url + (url.includes('?') ? '&' : '?') + `matt_tool=affiliates&matt_from=affiliates&matt_as=${affId_}`;
+  }
+
+  state.generatedLink = link;
+  document.getElementById('generatedLink').value = link;
+  document.getElementById('link-result').style.display = 'block';
+
+  state.stats.links++;
+  updateStats();
+  saveStats();
+  toast('Link de afiliado gerado!', 'success');
+}
+
+function copyLink() {
+  navigator.clipboard.writeText(state.generatedLink);
+  toast('Link copiado!', 'success');
+}
+
+// SCRIPT IA
+async function generateScript() {
+  const product = document.getElementById('scriptProduct').value.trim();
+  const platform = document.getElementById('scriptPlatform').value;
+  const tone = document.getElementById('scriptTone').value;
+
+  if (!product) { toast('Descreva o produto primeiro', ''); return; }
+  if (!state.config.claudeKey) { toast('Configure sua chave Claude na aba Configurações', ''); return; }
+
+  document.getElementById('script-loading').style.display = 'block';
+  document.getElementById('script-result').style.display = 'none';
+  document.getElementById('go-step4').style.display = 'none';
+  document.getElementById('genScriptBtn').disabled = true;
+
+  const platformLabel = platform === 'youtube_shorts' ? 'YouTube Shorts (60 segundos)' :
+                        platform === 'tiktok' ? 'TikTok (30 segundos)' : 'YouTube Shorts E TikTok';
+
+  const toneMap = {
+    empolgado: 'empolgado, energético, direto ao ponto com gancho forte',
+    informativo: 'informativo, confiável, como um amigo especialista recomendando',
+    casual: 'casual, descontraído, como conversa entre amigos',
+    urgencia: 'urgência extrema, escassez, "não pode perder isso"'
+  };
+
+  const prompt = `Você é um especialista em marketing de afiliados no Brasil. Crie um script de vídeo COMPLETO para ${platformLabel}.
+
+Produto: ${product}
+Link de afiliado: ${state.generatedLink || '[LINK_AFILIADO]'}
+Tom: ${toneMap[tone]}
+
+Estrutura obrigatória:
+1. GANCHO (primeiros 3 segundos - frase impactante para prender atenção)
+2. PROBLEMA/DESEJO (o que o espectador quer resolver)
+3. APRESENTAÇÃO DO PRODUTO (benefícios principais, não características técnicas)
+4. PROVA SOCIAL (mencione vendas, avaliações)
+5. CTA (call to action claro com o link)
+
+Também gere separadamente:
+- TÍTULO DO VÍDEO (YouTube Shorts): otimizado para SEO, máx 60 chars
+- DESCRIÇÃO (YouTube): 150 palavras com o link de afiliado
+- HASHTAGS YOUTUBE: 10 hashtags relevantes
+- CAPTION TIKTOK: máx 150 chars, chamativo
+- HASHTAGS TIKTOK: 5 hashtags virais
+
+Responda em JSON com esta estrutura exata:
+{
+  "script": "texto completo do script",
+  "yt_title": "título",
+  "yt_description": "descrição completa",
+  "yt_hashtags": "#tag1 #tag2...",
+  "tt_caption": "caption tiktok",
+  "tt_hashtags": "#tag1 #tag2..."
+}`;
+
+  try {
+    const res = await fetch('https://url.de.m.mimecastprotect.com/s/WIchClRJNysXNB7GRIgFnczDhIo?domain=api.anthropic.com', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model: 'claude-sonnet-4-20250514',
+        max_tokens: 1000,
+        system: 'Você é um especialista em marketing digital e criação de conteúdo para redes sociais no Brasil. Responda APENAS com o JSON solicitado, sem texto antes ou depois, sem markdown.',
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const text = data.content?.[0]?.text || '';
+
+    let parsed;
+    try {
+      const clean = text.replace(/```json|```/g, '').trim();
+      parsed = JSON.parse(clean);
+    } catch {
+      parsed = {
+        script: text,
+        yt_title: 'Não foi possível extrair o título',
+        yt_description: 'Veja a descrição no script',
+        yt_hashtags: '#mercadolivre #afiliados #oferta',
+        tt_caption: 'Confira essa oferta incrível! 🔥',
+        tt_hashtags: '#oferta #viral #trending'
+      };
+    }
+
+    state.generatedScript = parsed;
+    renderScript(parsed);
+
+    state.stats.scripts++;
+    state.stats.prods++;
+    updateStats();
+    saveStats();
+
+  } catch (err) {
+    toast('Erro ao chamar API Claude: ' + err.message, '');
+  } finally {
+    document.getElementById('script-loading').style.display = 'none';
+    document.getElementById('genScriptBtn').disabled = false;
+  }
+}
+
+function renderScript(data) {
+  const platform = document.getElementById('scriptPlatform').value;
+  const container = document.getElementById('script-result');
+
+  let html = `<div class="card"><div class="card-title">📝 Script Gerado</div>`;
+
+  if (platform === 'ambos') {
+    html += `<div style="margin-bottom:8px"><span class="platform-badge badge-yt">▶ YouTube Shorts</span> <span class="platform-badge badge-tt">♪ TikTok</span></div>`;
+  } else if (platform === 'youtube_shorts') {
+    html += `<div style="margin-bottom:8px"><span class="platform-badge badge-yt">▶ YouTube Shorts</span></div>`;
+  } else {
+    html += `<div style="margin-bottom:8px"><span class="platform-badge badge-tt">♪ TikTok</span></div>`;
+  }
+
+  html += `<div class="ai-output">
+    <pre>${escHtml(data.script)}</pre>
+    <button class="copy-btn" onclick="copyText(${JSON.stringify(data.script)})">Copiar</button>
+  </div></div>`;
+
+  container.innerHTML = html;
+  container.style.display = 'block';
+  document.getElementById('go-step4').style.display = 'block';
+
+  // Populate step 4
+  populatePostContent(data);
+}
+
+function populatePostContent(data) {
+  document.getElementById('yt-title').textContent = data.yt_title || '—';
+  document.getElementById('yt-desc').textContent = (data.yt_description || '—') + '\n\n🔗 ' + (state.generatedLink || '[LINK_AFILIADO]');
+  document.getElementById('yt-tags').textContent = data.yt_hashtags || '—';
+  document.getElementById('tt-caption').textContent = (data.tt_caption || '—') + '\n\n🔗 ' + (state.generatedLink || '[LINK_AFILIADO]');
+  document.getElementById('tt-tags').textContent = data.tt_hashtags || '—';
+}
+
+function generatePostContent() {
+  if (state.generatedScript) populatePostContent(state.generatedScript);
+  toast('Post atualizado!', 'success');
+}
+
+function switchPostTab(tab) {
+  document.getElementById('post-yt').style.display = tab === 'yt' ? 'block' : 'none';
+  document.getElementById('post-tt').style.display = tab === 'tt' ? 'block' : 'none';
+  document.getElementById('tab-yt').className = 'tab' + (tab === 'yt' ? ' active' : '');
+  document.getElementById('tab-tt').className = 'tab' + (tab === 'tt' ? ' active' : '');
+}
+
+// HISTORY
+function saveToHistory() {
+  if (!state.generatedScript && !state.generatedLink) {
+    toast('Gere um script primeiro', '');
+    return;
+  }
+
+  const item = {
+    id: Date.now(),
+    date: new Date().toLocaleDateString('pt-BR'),
+    product: state.selectedProduct?.title || document.getElementById('scriptProduct').value.slice(0, 40) + '...',
+    link: state.generatedLink,
+    script: state.generatedScript,
+    platform: document.getElementById('scriptPlatform').value
+  };
+
+  state.history.unshift(item);
+  localStorage.setItem('ml_aff_history', JSON.stringify(state.history.slice(0, 50)));
+
+  const ganhoEst = state.selectedProduct ? parseFloat(state.selectedProduct.commission) : 5;
+  state.stats.ganho += ganhoEst;
+  updateStats();
+  saveStats();
+
+  renderHistory();
+  renderDashHistory();
+  toast('Salvo no histórico!', 'success');
+}
+
+function renderHistory() {
+  const container = document.getElementById('history-list');
+  if (!state.history.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Nenhum conteúdo salvo ainda.</p></div>`;
+    return;
+  }
+
+  container.innerHTML = state.history.map(item => `
+    <div class="history-item">
+      <div class="history-thumb">${item.platform === 'tiktok' ? '♪' : '▶'}</div>
+      <div class="history-info">
+        <div class="history-title">${item.product}</div>
+        <div class="history-meta">
+          <span><span class="status-dot"></span> Criado</span>
+          <span>${item.date}</span>
+          ${item.platform === 'youtube_shorts' ? '<span class="platform-badge badge-yt" style="font-size:0.65rem;padding:2px 7px">Shorts</span>' :
+            item.platform === 'tiktok' ? '<span class="platform-badge badge-tt" style="font-size:0.65rem;padding:2px 7px">TikTok</span>' :
+            '<span class="platform-badge badge-yt" style="font-size:0.65rem;padding:2px 7px">Shorts</span><span class="platform-badge badge-tt" style="font-size:0.65rem;padding:2px 7px;margin-left:4px">TikTok</span>'}
+        </div>
+      </div>
+      <div style="display:flex;gap:6px">
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:0.75rem" onclick="copyText(${JSON.stringify(item.link || '')})">🔗</button>
+        <button class="btn btn-ghost" style="padding:6px 12px;font-size:0.75rem;color:var(--red)" onclick="deleteHistory(${item.id})">🗑</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function renderDashHistory() {
+  const container = document.getElementById('dash-history');
+  if (!state.history.length) {
+    container.innerHTML = `<div class="empty-state"><div class="icon">📭</div><p>Nenhum conteúdo criado ainda.<br>Clique em "Criar Conteúdo" para começar!</p></div>`;
+    return;
+  }
+
+  const recent = state.history.slice(0, 3);
+  container.innerHTML = recent.map(item => `
+    <div class="history-item">
+      <div class="history-thumb">${item.platform === 'tiktok' ? '♪' : '▶'}</div>
+      <div class="history-info">
+        <div class="history-title">${item.product}</div>
+        <div class="history-meta"><span>${item.date}</span></div>
+      </div>
+    </div>
+  `).join('');
+}
+
+function deleteHistory(id) {
+  state.history = state.history.filter(h => h.id !== id);
+  localStorage.setItem('ml_aff_history', JSON.stringify(state.history));
+  renderHistory();
+  renderDashHistory();
+  toast('Removido do histórico', '');
+}
+
+// STATS
+function updateStats() {
+  const s = state.stats;
+  document.getElementById('sb-links').textContent = s.links;
+  document.getElementById('sb-scripts').textContent = s.scripts;
+  document.getElementById('sb-ganho').textContent = `R$ ${s.ganho.toFixed(2).replace('.', ',')}`;
+  document.getElementById('dash-links').textContent = s.links;
+  document.getElementById('dash-scripts').textContent = s.scripts;
+  document.getElementById('dash-prods').textContent = s.prods;
+  document.getElementById('dash-ganho').textContent = `R$ ${s.ganho.toFixed(2).replace('.', ',')}`;
+}
+
+// UTILS
+function copyEl(id) {
+  const text = document.getElementById(id).textContent;
+  copyText(text);
+}
+
+function copyText(text) {
+  if (!text || text === '—') return;
+  navigator.clipboard.writeText(text).then(() => toast('Copiado!', 'success'));
+}
+
+function toast(msg, type) {
+  const el = document.getElementById('toast');
+  const msgEl = document.getElementById('toast-msg');
+  msgEl.textContent = msg;
+  el.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => el.classList.remove('show'), 3000);
+}
+
+function escHtml(str) {
+  return (str || '').replace(/&/g,'&').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+</script>
+</body>
+</html>
+
